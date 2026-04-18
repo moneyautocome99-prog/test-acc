@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { Home, ListChecks, Clock, Receipt } from 'lucide-react'
+import { LogoutButton } from '@/components/logout-button'
 
 export default async function DriverLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -28,7 +29,10 @@ export default async function DriverLayout({ children }: { children: React.React
       {/* Top bar */}
       <header className="bg-blue-600 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10">
         <span className="font-semibold text-sm">FleetHR</span>
-        <span className="text-sm opacity-90">{profile?.name ?? 'Driver'}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm opacity-90">{profile?.name ?? 'Driver'}</span>
+          <LogoutButton className="flex items-center gap-1 text-xs text-white/70 hover:text-white transition-colors" />
+        </div>
       </header>
 
       {/* Page content */}

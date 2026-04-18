@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { Users, CheckSquare, ClipboardList, DollarSign, Settings, LayoutDashboard } from 'lucide-react'
+import { LogoutButton } from '@/components/logout-button'
 
 export default async function BossLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -47,8 +48,9 @@ export default async function BossLayout({ children }: { children: React.ReactNo
               </Link>
             ))}
           </nav>
-          <div className="px-5 py-4 border-t border-gray-100 text-xs text-gray-400">
-            {profile?.name}
+          <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
+            <span className="text-xs text-gray-400 truncate">{profile?.name}</span>
+            <LogoutButton className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-600 transition-colors ml-2 shrink-0" />
           </div>
         </aside>
 
@@ -57,7 +59,10 @@ export default async function BossLayout({ children }: { children: React.ReactNo
           {/* Mobile top bar */}
           <header className="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
             <span className="font-bold text-blue-600">FleetHR</span>
-            <span className="text-sm text-gray-600">{profile?.name}</span>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-gray-600">{profile?.name}</span>
+              <LogoutButton />
+            </div>
           </header>
 
           <main className="flex-1 overflow-y-auto p-6">{children}</main>
