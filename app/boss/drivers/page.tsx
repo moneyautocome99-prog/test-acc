@@ -14,7 +14,7 @@ export default function BossDrivers() {
   const [drivers, setDrivers] = useState<AppUser[]>([])
   const [loading, setLoading] = useState(true)
   const [showAdd, setShowAdd] = useState(false)
-  const [form, setForm] = useState({ name: '', phone: '' })
+  const [form, setForm] = useState({ name: '', loginId: '', password: '' })
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState('')
 
@@ -28,23 +28,17 @@ export default function BossDrivers() {
 
   async function addDriver() {
     setError('')
-    if (!form.name.trim() || !form.phone.trim()) return setError('Name and phone are required.')
+    if (!form.name.trim()) return setError('Name is required.')
+    if (!form.loginId.trim()) return setError('Login ID is required.')
+    if (!form.password || form.password.length < 6) return setError('Password must be at least 6 characters.')
+
     setAdding(true)
-
-    const normalised = form.phone.startsWith('+') ? form.phone : `+60${form.phone.replace(/^0/, '')}`
-
-    // Check if phone already exists
-    const { data: existing } = await supabase.from('users').select('id').eq('phone', normalised).maybeSingle()
-    if (existing) {
-      setError('A driver with this phone number already exists.')
-      setAdding(false)
-      return
-    }
+    const loginId = form.loginId.trim().toLowerCase()
 
     const res = await fetch('/api/drivers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: form.name.trim(), phone: normalised }),
+      body: JSON.stringify({ name: form.name.trim(), loginId, password: form.password }),
     })
     const json = await res.json()
 
@@ -52,7 +46,7 @@ export default function BossDrivers() {
       setError(json.error ?? 'Failed to add driver.')
     } else {
       setShowAdd(false)
-      setForm({ name: '', phone: '' })
+      setForm({ name: '', loginId: '', password: '' })
       await load()
     }
     setAdding(false)
@@ -81,7 +75,7 @@ export default function BossDrivers() {
             <thead>
               <tr className="border-b border-gray-100 text-xs text-gray-500 uppercase tracking-wide">
                 <th className="px-5 py-2 text-left font-medium">Name</th>
-                <th className="px-5 py-2 text-left font-medium">Phone</th>
+                <th className="px-5 py-2 text-left font-medium">Login ID</th>
                 <th className="px-5 py-2 text-left font-medium">Joined</th>
                 <th className="px-5 py-2 text-left font-medium">Status</th>
                 <th className="px-5 py-2 text-left font-medium">Actions</th>
@@ -122,16 +116,20 @@ export default function BossDrivers() {
                 className="block w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Phone number <span className="text-red-500">*</span></label>
-              <div className="flex">
-                <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">+60</span>
-                <input type="tel" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
-                  placeholder="11-23456789"
-                  className="flex-1 block w-full rounded-r-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              </div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Login ID <span className="text-red-500">*</span></label>
+              <input type="text" value={form.loginId} onChange={e => setForm(f => ({ ...f, loginId: e.target.value }))}
+                placeholder="e.g. D001 or AHMAD"
+                autoCapitalize="none"
+                className="block w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <p className="text-xs text-gray-400 mt-1">Driver uses this ID to log in. Letters and numbers only.</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password <span className="text-red-500">*</span></label>
+              <input type="password" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
+                placeholder="Min. 6 characters"
+                className="block w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
             {error && <p className="text-red-600 text-sm">{error}</p>}
-            <p className="text-xs text-gray-400">The driver will log in using this phone number + OTP on their first visit.</p>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setShowAdd(false)} className="flex-1">Cancel</Button>
               <Button onClick={addDriver} loading={adding} className="flex-1">Add driver</Button>

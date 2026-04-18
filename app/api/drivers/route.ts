@@ -14,18 +14,25 @@ export async function POST(req: NextRequest) {
   let body: unknown
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }) }
 
-  const { name, phone } = body as Record<string, unknown>
-  if (typeof name !== 'string' || typeof phone !== 'string') {
-    return NextResponse.json({ error: 'Name and phone required' }, { status: 400 })
+  const { name, loginId, password } = body as Record<string, unknown>
+  if (typeof name !== 'string' || typeof loginId !== 'string' || typeof password !== 'string') {
+    return NextResponse.json({ error: 'Name, Login ID and password required' }, { status: 400 })
   }
   if (name.trim().length < 2 || name.trim().length > 100) {
     return NextResponse.json({ error: 'Name must be 2–100 characters' }, { status: 400 })
   }
-  if (phone.trim().length < 8 || phone.trim().length > 20) {
-    return NextResponse.json({ error: 'Invalid phone number' }, { status: 400 })
+  if (!/^[a-z0-9_-]+$/i.test(loginId.trim())) {
+    return NextResponse.json({ error: 'Login ID may only contain letters, numbers, - and _' }, { status: 400 })
+  }
+  if (loginId.trim().length < 2 || loginId.trim().length > 30) {
+    return NextResponse.json({ error: 'Login ID must be 2–30 characters' }, { status: 400 })
+  }
+  if (password.length < 6) {
+    return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 })
   }
 
-  const normalised = phone.startsWith('+') ? phone : `+60${phone.replace(/^0/, '')}`
+  const normalizedId = loginId.trim().toLowerCase()
+  const email = `${normalizedId}@fleet.local`
 
   const admin = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -33,24 +40,25 @@ export async function POST(req: NextRequest) {
     { auth: { autoRefreshToken: false, persistSession: false } }
   )
 
-  // Check for existing phone
-  const { data: existing } = await admin.from('users').select('id').eq('phone', normalised).maybeSingle()
-  if (existing) return NextResponse.json({ error: 'Phone already registered' }, { status: 409 })
+  // Check for existing login ID
+  const { data: existing } = await admin.from('users').select('id').eq('phone', normalizedId).maybeSingle()
+  if (existing) return NextResponse.json({ error: 'Login ID already taken' }, { status: 409 })
 
-  // Create auth user
+  // Create auth user with email
   const { data: authData, error: authErr } = await admin.auth.admin.createUser({
-    phone: normalised,
-    phone_confirm: true,
+    email,
+    password,
+    email_confirm: true,
   })
   if (authErr || !authData.user) {
     console.error('Auth user creation failed:', authErr?.message)
     return NextResponse.json({ error: 'Failed to create driver account' }, { status: 500 })
   }
 
-  // Insert into public.users
+  // Insert into public.users — store loginId in the phone field
   const { error: insertErr } = await admin.from('users').insert({
     id: authData.user.id,
-    phone: normalised,
+    phone: normalizedId,   // reusing phone column to store login ID
     name: name.trim(),
     role: 'driver',
     is_active: true,
