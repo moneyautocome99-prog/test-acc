@@ -17,6 +17,11 @@ export interface Database {
           role: UserRole
           is_active: boolean
           created_at: string
+          salary: number | null
+          ic_number: string | null
+          bank_name: string | null
+          bank_account: string | null
+          emergency_contact: string | null
         }
         Insert: {
           id?: string
@@ -25,6 +30,11 @@ export interface Database {
           role: UserRole
           is_active?: boolean
           created_at?: string
+          salary?: number | null
+          ic_number?: string | null
+          bank_name?: string | null
+          bank_account?: string | null
+          emergency_contact?: string | null
         }
         Update: {
           id?: string
@@ -33,6 +43,11 @@ export interface Database {
           role?: UserRole
           is_active?: boolean
           created_at?: string
+          salary?: number | null
+          ic_number?: string | null
+          bank_name?: string | null
+          bank_account?: string | null
+          emergency_contact?: string | null
         }
         Relationships: []
       }

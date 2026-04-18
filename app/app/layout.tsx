@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Home, ListChecks, Clock, Receipt } from 'lucide-react'
+import { Home, ListChecks, Clock, Receipt, UserCircle } from 'lucide-react'
 import { LogoutButton } from '@/components/logout-button'
 
 export default async function DriverLayout({ children }: { children: React.ReactNode }) {
@@ -22,6 +22,7 @@ export default async function DriverLayout({ children }: { children: React.React
     { href: '/app/attendance', icon: Clock, label: 'Attendance' },
     { href: '/app/allowances', icon: Receipt, label: 'Allowances' },
     { href: '/app/payslip', icon: ListChecks, label: 'Payslip' },
+    { href: '/app/profile', icon: UserCircle, label: 'Profile' },
   ]
 
   return (
